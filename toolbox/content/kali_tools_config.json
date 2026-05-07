@@ -1,0 +1,140 @@
+{
+  "categories": {
+    "information-gathering": {
+      "label": "Information Gathering",
+      "description": "Reconnaissance and OSINT tools.",
+      "tools": [
+        {"id": "dnsrecon", "name": "DNSRecon", "command": "dnsrecon --help"},
+        {"id": "dig", "name": "dig", "command": "dig --help"},
+        {"id": "fierce", "name": "Fierce", "command": "fierce --help"},
+        {"id": "theharvester", "name": "theHarvester", "command": "theHarvester --help"},
+        {"id": "recon-ng", "name": "Recon-ng", "command": "recon-ng --help"},
+        {"id": "whois", "name": "Whois", "command": "whois --help"},
+        {"id": "host", "name": "Host", "command": "host --help"}
+      ]
+    },
+    "port-scanning": {
+      "label": "Port & Service Scanning",
+      "description": "Network mapping and service detection.",
+      "tools": [
+        {"id": "nmap", "name": "Nmap", "command": "nmap --help"},
+        {"id": "masscan", "name": "Masscan", "command": "masscan --help"},
+        {"id": "zenmap", "name": "Zenmap", "command": "zenmap --help"},
+        {"id": "netdiscover", "name": "Netdiscover", "command": "netdiscover --help"},
+        {"id": "zmap", "name": "ZMap", "command": "zmap --help"}
+      ]
+    },
+    "vulnerability-analysis": {
+      "label": "Vulnerability Analysis",
+      "description": "Scanners, fuzzers, and assessment utilities.",
+      "tools": [
+        {"id": "gvm", "name": "GVM/OpenVAS", "command": "gvm-check-config"},
+        {"id": "nikto", "name": "Nikto", "command": "nikto --help"},
+        {"id": "leaves", "name": "Leaves", "command": "leaves --help"},
+        {"id": "nessus", "name": "Nessus", "command": "nessus --help"},
+        {"id": "nexpose", "name": "Nexpose", "command": "nexpose --help"}
+      ]
+    },
+    "web-applications": {
+      "label": "Web Applications",
+      "description": "Web scanners, crawlers, and fuzzers.",
+      "tools": [
+        {"id": "wpscan", "name": "WPScan", "command": "wpscan --help"},
+        {"id": "zap", "name": "OWASP ZAP", "command": "zap.sh --help"},
+        {"id": "skipfish", "name": "Skipfish", "command": "skipfish --help"},
+        {"id": "ffuf", "name": "FFUF", "command": "ffuf -h"},
+        {"id": "gobuster", "name": "Gobuster", "command": "gobuster dir -h"},
+        {"id": "wfuzz", "name": "WFuzz", "command": "wfuzz --help"},
+        {"id": "dirsearch", "name": "Dirsearch", "command": "dirsearch --help"}
+      ]
+    },
+    "password-attacks": {
+      "label": "Password Attacks",
+      "description": "Online and offline credential attacks.",
+      "tools": [
+        {"id": "hydra", "name": "Hydra", "command": "hydra --help"},
+        {"id": "medusa", "name": "Medusa", "command": "medusa --help"},
+        {"id": "hashcat", "name": "Hashcat", "command": "hashcat --help"},
+        {"id": "john", "name": "John the Ripper", "command": "john --help"},
+        {"id": "rockyou", "name": "Rockyou.txt generator", "command": "cewl --help"}
+      ]
+    },
+    "wireless": {
+      "label": "Wireless Attacks",
+      "description": "WiFi, Bluetooth, RFID, and SDR tools.",
+      "tools": [
+        {"id": "aircrack-ng", "name": "Aircrack-ng", "command": "airmon-ng start"},
+        {"id": "wifite", "name": "Wifite", "command": "wifite2 --help"},
+        {"id": "kismet", "name": "Kismet", "command": "kismet --help"},
+        {"id": "reaver", "name": "Reaver", "command": "reaver --help"},
+        {"id": "bintower", "name": "BinTower", "command": "btower --help"}
+      ]
+    },
+    "exploitation": {
+      "label": "Exploitation Tools",
+      "description": "Frameworks, exploit search, and social engineering.",
+      "tools": [
+        {"id": "metasploit", "name": "Metasploit", "command": "msfconsole"},
+        {"id": "searchsploit", "name": "Searchsploit", "command": "searchsploit"},
+        {"id": "beef", "name": "BeEF", "command": "beef -h"},
+        {"id": "sqlmap", "name": "SQLMap", "command": "sqlmap --help"},
+        {"id": "joomscan", "name": "JoomScan", "command": "joomscan --help"}
+      ]
+    },
+    "forensics": {
+      "label": "Forensics",
+      "description": "Digital forensic analysis and memory imaging.",
+      "tools": [
+        {"id": "autopsy", "name": "Autopsy", "command": "autopsy --help"},
+        {"id": "volatility", "name": "Volatility", "command": "volatility --help"},
+        {"id": "binwalk", "name": "Binwalk", "command": "binwalk --help"},
+        {"id": "scalpel", "name": "Scalpel", "command": "scalpel --help"},
+        {"id": "foremost", "name": "Foremost", "command": "foremost --help"}
+      ]
+    },
+    "social-engineering": {
+      "label": "Social Engineering",
+      "description": "Phishing frameworks and payload delivery.",
+      "tools": [
+        {"id": "set", "name": "Social-Engineer Toolkit", "command": "setup setoolkit"},
+        {"id": "evilginx", "name": "Evilginx2", "command": "evilginx2 --help"},
+        {"id": "king-phisher", "name": "King-Phisher", "command": "king-phisher --help"}
+      ]
+    },
+    "system-services": {
+      "label": "System Services",
+      "description": "System service management and APT package operations.",
+      "tools": [
+        {"id": "apt-update", "name": "apt update", "command": "sudo apt update"},
+        {"id": "apt-upgrade", "name": "apt upgrade", "command": "sudo apt upgrade -y"},
+        {"id": "systemctl-status", "name": "systemctl status", "command": "systemctl status ssh"},
+        {"id": "ip-forward", "name": "Enable IP Forwarding", "command": "sudo sysctl -w net.ipv4.ip_forward=1"}
+      ]
+    },
+    "network-commands": {
+      "label": "Network Commands",
+      "description": "System-level network configuration and control.",
+      "tools": [
+        {"id": "bettercap", "name": "Bettercap", "command": "bettercap -iface"},
+        {"id": "net-probe", "name": "Net Probe", "command": "net.probe on"},
+        {"id": "bettercap-arp", "name": "ARP Spoofing", "command": "arp.spoof on"},
+        {"id": "bettercap-dns", "name": "DNS Spoofing", "command": "dns.spoof on"}
+      ]
+    },
+    "general-tools": {
+      "label": "General Tools",
+      "description": "Common utilities and helpers.",
+      "tools": [
+        {"id": "curl", "name": "curl", "command": "curl --help"},
+        {"id": "wget", "name": "wget", "command": "wget --help"},
+        {"id": "netcat", "name": "Netcat", "command": "ncat --help"},
+        {"id": "tcpdump", "name": "Tcpdump", "command": "tcpdump --help"},
+        {"id": "ip", "name": "ip utility", "command": "ip addr show"}
+      ]
+    }
+  },
+  "global_commands": {
+    "clear": {"label": "Clear", "command": "clear"},
+    "help": {"label": "Help", "command": "help"},
+    "version": {"label": "Version", "command": "cat /etc/os-release"}}
+}

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import curses
+import subprocess
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -32,6 +33,7 @@ class SessionState:
     scroll_offset: int = 0
     focus: str = "menu"
     should_quit: bool = False
+    active_command: str | None = None
 
     @property
     def menu_focused(self) -> bool:
@@ -43,7 +45,6 @@ class SessionState:
 
 
 class TUIFramework:
-    """Keyboard-first curses shell for a hacker-style workspace."""
 
     def __init__(
         self,
@@ -61,6 +62,24 @@ class TUIFramework:
         self.settings = settings
         self.on_reload = on_reload
         self.session = SessionState()
+
+    def _execute_command(self, command: str) -> subprocess.CompletedProcess | None:
+        if not command or " " in command:
+            return None
+        try:
+            result = subprocess.run(
+                command,
+                shell=True,
+                capture_output=True,
+                text=True,
+                timeout=300,
+                stdin=subprocess.DEVNULL,
+            )
+            return result
+        except subprocess.TimeoutExpired:
+            return subprocess.CompletedProcess([command], returncode=1, stdout="", stderr="Command timed out")
+        except Exception:
+            return None
 
     def run(self, stdscr) -> None:
         try:
@@ -164,12 +183,32 @@ class TUIFramework:
             stdscr.addnstr(top + 1 + line_index, left + 1, line.ljust(width - 2), width - 2)
 
     def _draw_footer(self, stdscr, bottom: int, width: int) -> None:
-        hint = "TAB focus | UP/DOWN move | PGUP/PGDN scroll | r reload | q quit"
         try:
-            stdscr.addnstr(bottom, 0, hint.ljust(width), width, curses.A_REVERSE)
+            real_height, real_width = stdscr.getmaxyx()
         except curses.error:
-            # Fallback without attribute if terminal doesn't support it
-            stdscr.addnstr(bottom, 0, hint.ljust(width), width)
+            return
+
+        safe_bottom = min(bottom, real_height - 1)
+        safe_width  = min(width, real_width)
+
+        if safe_bottom < 0 or safe_width <= 0:
+            return
+
+        hint = "TAB focus | UP/DOWN move | PGUP/PGDN scroll | r reload | q quit"
+        display = hint[:safe_width].ljust(safe_width)
+
+        body = display[: safe_width - 1]
+        if body:
+            try:
+                stdscr.addnstr(safe_bottom, 0, body, len(body), curses.A_REVERSE)
+            except curses.error:
+                pass
+
+        last_char = display[-1] if display else " "
+        try:
+            stdscr.insnstr(safe_bottom, safe_width - 1, last_char, 1, curses.A_REVERSE)
+        except curses.error:
+            pass
 
     @staticmethod
     def _draw_box(stdscr, top: int, left: int, height: int, width: int, title: str) -> None:

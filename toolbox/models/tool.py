@@ -18,6 +18,7 @@ class ToolDefinition:
     category: str
     command_groups: list[tuple[str, list[str]]] = field(default_factory=list)
     check_function: Callable[[], list[str]] | None = None
+    interactive: bool = False
 
     @property
     def is_runnable(self) -> bool:

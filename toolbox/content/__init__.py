@@ -21,7 +21,7 @@ from .architecture_catalog import (
     QUALITY_GUARDS,
     UX_MANIFESTO,
 )
-from .menu_definitions import build_menu_nodes
+from .menu_definitions import build_menu_nodes, get_menu_definition
 from .operations_catalog import OPERATION_LIBRARY
 from .settings_schema import build_setting_groups
 from .tools_catalog import TOOL_CATALOG
@@ -46,4 +46,5 @@ __all__ = [
     "WORKSPACE_CATEGORY_CATALOG",
     "build_menu_nodes",
     "build_setting_groups",
+    "get_menu_definition",
 ]
