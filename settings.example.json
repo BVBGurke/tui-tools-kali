@@ -1,0 +1,13 @@
+{
+  "theme": "matrix",
+  "layout": "balanced",
+  "density": "comfortable",
+  "menu_width": 30,
+  "show_footer_hints": true,
+  "show_startup_overview": true,
+  "remember_last_section": true,
+  "start_section": "dashboard",
+  "refresh_interval_ms": 30,
+  "smooth_scrolling": true,
+  "ascii_header_style": "boxed"
+}

@@ -1,0 +1,33 @@
+/* Textual CSS for Hacking Toolbox */
+
+Screen {
+    background: $surface;
+    color: $text;
+}
+
+Header {
+    background: $primary;
+    color: $text;
+    text-style: bold;
+}
+
+Footer {
+    background: $primary;
+    color: $text;
+}
+
+Tree {
+    background: $panel;
+    color: $text;
+    border: solid $primary;
+}
+
+VerticalScroll {
+    background: $surface;
+    color: $text;
+    border: solid $primary;
+}
+
+Static {
+    padding: 1;
+}
