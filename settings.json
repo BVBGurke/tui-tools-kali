@@ -8,6 +8,6 @@
   "show_footer_hints": true,
   "show_startup_overview": true,
   "smooth_scrolling": true,
-  "start_section": "dashboard",
+  "start_section": "settings:editor",
   "theme": "matrix"
 }

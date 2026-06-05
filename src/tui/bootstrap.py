@@ -24,7 +24,7 @@ def launch() -> int:
         print(f"Workspace root: {workspace_service.root}")
         return 1
 
-    from src.tui.app import ToolboxApplication
+    from toolbox.app import ToolboxApplication
 
     def _main(stdscr):
         app = ToolboxApplication()

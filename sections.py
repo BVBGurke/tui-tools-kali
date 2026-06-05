@@ -51,28 +51,29 @@ class Section:
 
 
 class DashboardSection(Section):
-    """Landing page with workspace and settings summary."""
+    """Landing page with tool summary and settings."""
 
     section_id = "dashboard"
     title = "DASHBOARD"
-    subtitle = "Overview of the workspace, active preferences, and quick actions"
+    subtitle = "Overview of Kali Tools, active preferences, and quick actions"
 
     def __init__(self, get_settings: Callable[[], AppSettings], settings_manager: SettingsManager):
         self.get_settings = get_settings
         self.settings_manager = settings_manager
 
     def build_lines(self, content_width: int, settings: AppSettings) -> list[str]:
-        snapshot = get_workspace_snapshot()
+        from constants import TOOLS
+        
         lines = [
             f"Welcome to {APP_NAME}.",
-            "The interface is content-first: no execution panel, no rigid boxes, and every section scrolls naturally.",
+            "The interface is content-first: browse tools seamlessly.",
         ]
         lines.extend(_gap_lines(settings))
         lines.extend(
             [
                 "Quick actions",
-                "  - Open Workspace to browse managed folders.",
-                "  - Open Operations to run live simulations inside the main scroll area.",
+                "  - Browse Kali Tools by category.",
+                "  - Review tool descriptions quickly without leaving the app.",
                 "  - Open Preferences -> UI Settings to edit the settings file from inside the app.",
             ]
         )
@@ -84,265 +85,46 @@ class DashboardSection(Section):
             f"menu_width={settings.menu_width}, refresh={settings.refresh_interval_ms}ms"
         )
         lines.extend(_gap_lines(settings))
-        lines.append("Workspace summary")
-        for item in snapshot:
-            status = f"{item['file_count']} file(s)" if item["file_count"] else "ready and empty"
-            lines.append(f"  - {item['category']}/ -> {status}")
+        lines.append("Tools Summary")
+        for cat, tools in TOOLS.items():
+            lines.append(f"  - {cat}: {len(tools)} tools")
         return lines
 
 
-class WorkspaceOverviewSection(Section):
-    """Overview page for the managed workspace tree."""
+class ToolCategorySection(Section):
+    """View for a specific Kali Tools category."""
 
-    section_id = "workspace:overview"
-    title = "WORKSPACE OVERVIEW"
-    subtitle = "Managed folders that stay visible even before files are added"
-
-    def build_lines(self, content_width: int, settings: AppSettings) -> list[str]:
-        snapshot = get_workspace_snapshot()
-        lines = [
-            f"Root path: {get_storage_root()}",
-            "Every category below is created automatically so the tool remains ready before content exists.",
-        ]
-        lines.extend(_gap_lines(settings))
-
-        for item in snapshot:
-            status = f"{item['file_count']} file(s)" if item["file_count"] else "ready (empty)"
-            lines.append(f"{item['category']}/ - {status}")
-            lines.append(f"  subfolders: {', '.join(item['subfolders'])}")
-            lines.extend(_gap_lines(settings))
-        return lines
-
-
-class WorkspaceCategorySection(Section):
-    """Detailed view for one workspace category."""
-
-    def __init__(self, category: str):
-        self.category = category
-        self.section_id = f"workspace:{category}"
-        self.title = f"WORKSPACE / {category.upper()}"
-        self.subtitle = "Folder details, subfolder counts, and sample files"
-
-    def build_lines(self, content_width: int, settings: AppSettings) -> list[str]:
-        snapshot = get_category_snapshot(self.category)
-        lines = [
-            f"Category path: {snapshot['path']}",
-            f"Total files: {snapshot['file_count']}",
-        ]
-        lines.extend(_gap_lines(settings))
-        lines.append("Subfolders")
-        for subfolder in snapshot["subfolders"]:
-            status = f"{subfolder['file_count']} file(s)" if subfolder["file_count"] else "empty"
-            lines.append(f"  - {subfolder['name']}/ -> {status}")
-            if subfolder["files"]:
-                for file_name in subfolder["files"]:
-                    lines.append(f"      {file_name}")
-            else:
-                lines.append("      drop files here when you are ready")
-        lines.extend(_gap_lines(settings))
-        lines.append("Recent files")
-        if snapshot["files"]:
-            for file_name in snapshot["files"]:
-                lines.append(f"  - {file_name}")
-        else:
-            lines.append("  No files yet. The structure is ready and waiting.")
-        return lines
-
-
-class LiveLogSection(Section):
-    """Shared behavior for sections with background log generation."""
-
-    def __init__(self):
-        self.logger = ThreadSafeLogger()
-        self._thread = None
-        self._stop_event = threading.Event()
-
-    def on_enter(self) -> None:
-        self.restart()
-
-    def on_leave(self) -> None:
-        self._stop_worker()
-
-    def restart(self) -> None:
-        """Clear the log and rerun the simulation."""
-        self._stop_worker()
-        self.logger.clear()
-        self._stop_event = threading.Event()
-        self._thread = threading.Thread(target=self._worker, daemon=True)
-        self._thread.start()
-
-    def _stop_worker(self) -> None:
-        self._stop_event.set()
-        if self._thread and self._thread.is_alive():
-            self._thread.join(timeout=0.05)
-        self._thread = None
-
-    def _wait(self, seconds: float) -> bool:
-        return self._stop_event.wait(seconds)
-
-    def _worker(self) -> None:
-        raise NotImplementedError
+    def __init__(self, category_name: str):
+        from constants import TOOLS
+        self.category_name = category_name
+        self.section_id = f"category:{category_name.lower().replace(' ', '_').replace('&', 'and')}"
+        self.title = category_name.upper()
+        self.subtitle = "List of tools"
+        self.tools = TOOLS[category_name]
+        self.selected_index = 0
 
     def handle_input(self, key: int) -> bool:
-        if key in (ord("r"), ord("R")):
-            self.restart()
+        if key == curses.KEY_UP:
+            self.selected_index = max(0, self.selected_index - 1)
+            return True
+        if key == curses.KEY_DOWN:
+            self.selected_index = min(len(self.tools) - 1, self.selected_index + 1)
             return True
         return False
 
     def build_lines(self, content_width: int, settings: AppSettings) -> list[str]:
-        lines = [
-            "This section streams simulated output directly into the main content area.",
-            "Press 'r' to restart the simulation.",
-        ]
+        lines = [f"{self.category_name} Tools:"]
         lines.extend(_gap_lines(settings))
-        log_lines = self.logger.get_lines()
-        if log_lines:
-            lines.extend(log_lines)
-        else:
-            lines.append("Waiting for output...")
+        for i, t in enumerate(self.tools):
+            prefix = ">" if i == self.selected_index else " "
+            lines.append(f"{prefix} {t['name']:<16} - {t['desc']}")
+        
+        lines.extend(_gap_lines(settings, count=2))
+        lines.append("Note: Command execution in TUI is mock-only. Use the GTK GUI for real execution.")
         return lines
 
     def get_help_text(self) -> str:
-        return "UP/DOWN: Scroll | r: Restart | TAB: Menu | q: Exit"
-
-
-class ScanSection(LiveLogSection):
-    """Live log simulation for the scan view."""
-
-    section_id = "operations:scan"
-    title = "NETWORK SCAN"
-    subtitle = "Scrollable simulation stream with no dedicated execution panel"
-
-    def __init__(self):
-        super().__init__()
-        self._targets = [f"127.0.0.{index}" for index in range(1, 8)]
-        self._ports = [22, 80, 443, 8080, 3389]
-
-    def _worker(self) -> None:
-        self.logger.append("[*] Booting scan profile...")
-        for target in self._targets:
-            if self._stop_event.is_set():
-                self.logger.append("[*] Scan stopped.")
-                return
-            self.logger.append(f"[+] Target {target}")
-            if self._wait(0.25):
-                self.logger.append("[*] Scan stopped.")
-                return
-            for port in self._ports:
-                if self._stop_event.is_set():
-                    self.logger.append("[*] Scan stopped.")
-                    return
-                state = "open" if port in (22, 80, 443) else "filtered"
-                self.logger.append(f"    port {port}: {state}")
-                if self._wait(0.08):
-                    self.logger.append("[*] Scan stopped.")
-                    return
-        self.logger.append("[*] Scan complete.")
-
-
-class BruteSection(LiveLogSection):
-    """Live log simulation for the brute-force view."""
-
-    section_id = "operations:brute"
-    title = "BRUTE FORCE"
-    subtitle = "Credential attempts stream into the same scrollable content area"
-
-    def __init__(self):
-        super().__init__()
-        self._credentials = [
-            ("admin", "admin"),
-            ("root", "toor"),
-            ("user", "password"),
-            ("guest", "guest"),
-            ("kali", "kali"),
-        ]
-
-    def _worker(self) -> None:
-        self.logger.append("[!] Starting SSH simulation...")
-        for username, password in self._credentials:
-            if self._stop_event.is_set():
-                self.logger.append("[*] Attack stopped.")
-                return
-            self.logger.append(f"[!] Trying {username}:{password}")
-            if self._wait(0.18):
-                self.logger.append("[*] Attack stopped.")
-                return
-            if username == "kali" and password == "kali":
-                self.logger.append("    [OK] Success!")
-                self.logger.append("[*] Attack complete.")
-                return
-            self.logger.append("    denied")
-            if self._wait(0.08):
-                self.logger.append("[*] Attack stopped.")
-                return
-        self.logger.append("[*] Attack complete.")
-
-
-class ProgressSection(Section):
-    """Simple progress section with a background animation."""
-
-    section_id = "operations:progress"
-    title = "PROGRESS DEMO"
-    subtitle = "Single-column animation inside the scrollable content view"
-
-    def __init__(self):
-        self.progress = 0
-        self.running = False
-        self._thread = None
-        self._stop_event = threading.Event()
-
-    def on_leave(self) -> None:
-        self._stop_event.set()
-        if self._thread and self._thread.is_alive():
-            self._thread.join(timeout=0.05)
-        self._thread = None
-        self.running = False
-
-    def handle_input(self, key: int) -> bool:
-        if key in (ord("s"), ord("S")) and not self.running:
-            self.progress = 0
-            self.running = True
-            self._stop_event = threading.Event()
-            self._thread = threading.Thread(target=self._worker, daemon=True)
-            self._thread.start()
-            return True
-        if key in (ord("r"), ord("R")):
-            self.progress = 0
-            self.running = False
-            self._stop_event.set()
-            return True
-        return False
-
-    def _worker(self) -> None:
-        started = time.time()
-        duration = 4.0
-        while not self._stop_event.is_set():
-            elapsed = time.time() - started
-            self.progress = min(100, int((elapsed / duration) * 100))
-            if self.progress >= 100:
-                self.running = False
-                self._thread = None
-                return
-            if self._stop_event.wait(0.05):
-                break
-        self.running = False
-        self._thread = None
-
-    def build_lines(self, content_width: int, settings: AppSettings) -> list[str]:
-        bar_width = max(10, min(48, content_width - 8))
-        filled = int((self.progress / 100) * bar_width)
-        bar = "#" * filled + "." * (bar_width - filled)
-        status = "running" if self.running else "idle"
-        return [
-            "Press 's' to run the animation or 'r' to reset it.",
-            f"Status: {status}",
-            "",
-            f"[{bar}]",
-            f"{self.progress}%",
-        ]
-
-    def get_help_text(self) -> str:
-        return "s: Start | r: Reset | UP/DOWN: Scroll | TAB: Menu | q: Exit"
+        return "UP/DOWN: Select | TAB: Menu | q: Exit"
 
 
 @dataclass
@@ -506,25 +288,21 @@ def build_sections(
     get_start_section_choices: Callable[[], list[str]],
 ) -> dict[str, Section]:
     """Create the section registry for the app."""
+    from constants import TOOLS
+    
     sections: dict[str, Section] = {
         "dashboard": DashboardSection(get_settings, settings_manager),
-        "workspace:overview": WorkspaceOverviewSection(),
-        "workspace:exploits": WorkspaceCategorySection("exploits"),
-        "workspace:payloads": WorkspaceCategorySection("payloads"),
-        "workspace:wordlists": WorkspaceCategorySection("wordlists"),
-        "workspace:scans": WorkspaceCategorySection("scans"),
-        "workspace:loot": WorkspaceCategorySection("loot"),
-        "workspace:notes": WorkspaceCategorySection("notes"),
-        "workspace:scripts": WorkspaceCategorySection("scripts"),
-        "operations:scan": ScanSection(),
-        "operations:brute": BruteSection(),
-        "operations:progress": ProgressSection(),
-        "settings:ui": SettingsSection(
-            settings_manager=settings_manager,
-            get_settings=get_settings,
-            apply_settings=apply_settings,
-            get_start_section_choices=get_start_section_choices,
-        ),
-        "about": AboutSection(),
     }
+    
+    for cat in TOOLS.keys():
+        sec = ToolCategorySection(cat)
+        sections[sec.section_id] = sec
+        
+    sections["settings:ui"] = SettingsSection(
+        settings_manager=settings_manager,
+        get_settings=get_settings,
+        apply_settings=apply_settings,
+        get_start_section_choices=get_start_section_choices,
+    )
+    sections["about"] = AboutSection()
     return sections

@@ -144,33 +144,23 @@ class MenuModel:
             current = parent
 
 
+from constants import TOOLS
+
 def build_default_menu() -> MenuModel:
     """Create the default navigation tree."""
     roots = [
         MenuNode("dashboard", "Dashboard", section_id="dashboard"),
         MenuNode(
-            "workspace",
-            "Workspace",
+            "tools",
+            "Kali Tools",
             expanded=True,
             children=[
-                MenuNode("workspace-overview", "Overview", section_id="workspace:overview"),
-                MenuNode("workspace-exploits", "Exploits", section_id="workspace:exploits"),
-                MenuNode("workspace-payloads", "Payloads", section_id="workspace:payloads"),
-                MenuNode("workspace-wordlists", "Wordlists", section_id="workspace:wordlists"),
-                MenuNode("workspace-scans", "Scans", section_id="workspace:scans"),
-                MenuNode("workspace-loot", "Loot", section_id="workspace:loot"),
-                MenuNode("workspace-notes", "Notes", section_id="workspace:notes"),
-                MenuNode("workspace-scripts", "Scripts", section_id="workspace:scripts"),
-            ],
-        ),
-        MenuNode(
-            "operations",
-            "Operations",
-            expanded=True,
-            children=[
-                MenuNode("ops-scan", "Network Scan", section_id="operations:scan"),
-                MenuNode("ops-brute", "Brute Force", section_id="operations:brute"),
-                MenuNode("ops-progress", "Progress Demo", section_id="operations:progress"),
+                MenuNode(
+                    f"cat-{cat.lower().replace(' ', '_').replace('&', 'and')}",
+                    cat,
+                    section_id=f"category:{cat.lower().replace(' ', '_').replace('&', 'and')}"
+                )
+                for cat in TOOLS.keys()
             ],
         ),
         MenuNode(
